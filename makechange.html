@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Poker Buy-In Change Practice</title>
+    <style>
+        * { box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            margin: 0;
+            padding: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        h1 {
+            color: white;
+            margin: 0 0 8px 0;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        h2 {
+            color: #2d3748;
+            margin: 0 0 16px 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        h3 {
+            color: #2d3748;
+            margin: 0 0 12px 0;
+            font-size: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        #start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 12px 24px;
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+        
+        #config {
+            background: white;
+            color: #2d3748;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            font-size: 15px;
+            font-weight: 500;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        
+        #config.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        #settingsPanel {
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        
+        #settingsPanel.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        #roundArea {
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        
+        #roundArea.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .page-container {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        
+        .page-container.hidden {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        .panel { 
+            background: white;
+            margin: 0;
+            border: none;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .panel:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+        
+        .error { 
+            color: #e53e3e;
+            background: #fff5f5;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            border-left: 4px solid #e53e3e;
+            font-size: 14px;
+        }
+        
+        .ok { 
+            color: #22863a;
+            background: #f0f8f4;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            border-left: 4px solid #28a745;
+            font-size: 14px;
+        }
+        
+        .page-container { 
+            display: flex; 
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .column { flex: 1; }
+        .column-center { flex: 1; }
+        .column-right { flex: 1; }
+        
+        #message {
+            min-height: 20px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+        
+        #history { 
+            max-height: 260px; 
+            overflow-y: auto;
+            border: none;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        #history div {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+        }
+        
+        #history div:last-child {
+            border-bottom: none;
+        }
+        
+        #history div.ok {
+            color: #22863a;
+            background: transparent;
+            border: none;
+            padding: 8px 0;
+        }
+        
+        #history div.error {
+            color: #e53e3e;
+            background: transparent;
+            border: none;
+            padding: 8px 0;
+        }
+        
+        .bill { 
+            display: inline-block; 
+            width: 120px; 
+            height: 55px; 
+            margin: 4px; 
+            border-radius: 4px; 
+            cursor: grab; 
+            user-select: none; 
+            border: 2px solid #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .bill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+        }
+        
+        .bill:active { 
+            cursor: grabbing;
+            opacity: 0.95;
+        }
+        
+        .bill-1 { background-image: url('bill-1.jpg'); background-color: #10b981; }
+        .bill-5 { background-image: url('bill-5.jpg'); background-color: #3b82f6; }
+        .bill-10 { background-image: url('bill-10.jpg'); background-color: #f59e0b; }
+        .bill-20 { background-image: url('bill-20.jpg'); background-color: #a855f7; }
+        .bill-100 { background-image: url('bill-100.jpg'); background-color: #ef4444; }
+        
+        .bills-container { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 8px; 
+            margin: 12px 0; 
+            min-height: 50px;
+        }
+        
+        .bill-stack { display: contents; }
+        .bill-stack .bill { margin: 4px; }
+        
+        .bill-stack-vertical { 
+            position: relative; 
+            width: 80px; 
+            height: 135px; 
+            margin: 4px 20px 4px 4px; 
+        }
+        
+        .bill-stack-vertical .bill { 
+            position: absolute; 
+            left: 0; 
+            top: 0; 
+            margin: 0;
+        }
+        
+        .drop-zone { 
+            border: 2px dashed #cbd5e0; 
+            border-radius: 8px; 
+            padding: 16px; 
+            min-height: 80px; 
+            background: #f8fafc;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .drop-zone.dragover { 
+            background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1));
+            border-color: #667eea;
+            box-shadow: inset 0 0 12px rgba(102,126,234,0.1);
+        }
+        
+        small {
+            color: #718096;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .bill-selected { cursor: pointer; opacity: 0.9; }
+        .bill-selected:hover { opacity: 0.7; }
+        
+        select, input[type="number"] {
+            font-family: inherit;
+        }
+        
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .preset-btn {
+            flex: 1;
+            padding: 10px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .preset-btn:hover {
+            background: #f0f4ff;
+        }
+        
+        .preset-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <h1>Poker Buy-In Change Trainer</h1>
+    
+    <div id="settingsPanel" class="panel" style="max-width: 600px; margin: 20px auto;">
+        <h2 style="margin-top: 0;">Session Settings</h2>
+        
+        <div style="margin: 20px 0;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2d3748;">Number of Players:</label>
+            <select id="numPlayersSelect" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 15px; cursor: pointer;">
+                <option value="random">Random (2-12)</option>
+                <option value="2">2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4">4 Players</option>
+                <option value="5">5 Players</option>
+                <option value="6">6 Players</option>
+                <option value="7">7 Players</option>
+                <option value="8">8 Players</option>
+                <option value="9">9 Players</option>
+                <option value="10">10 Players</option>
+                <option value="11">11 Players</option>
+                <option value="12">12 Players</option>
+            </select>
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2d3748;">Buy-in Amount ($):</label>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="preset-btn" data-value="10">$10</button>
+                <button type="button" class="preset-btn" data-value="15">$15</button>
+                <button type="button" class="preset-btn" data-value="20">$20</button>
+                <button type="button" class="preset-btn" data-value="25">$25</button>
+                <button type="button" class="preset-btn" data-value="30">$30</button>
+            </div>
+        </div>
+        
+        <button id="startBtn" style="width: 100%; padding: 14px; font-size: 16px; margin-top: 20px;">Start Session</button>
+    </div>
+    
+    <div id="config" class="panel" style="display: none;"></div>
+
+    <div class="page-container">
+        <div class="column">
+            <div id="roundArea" class="panel">
+                <h2>Round <span id="roundNum"></span> / <span id="roundTotal"></span></h2>
+                
+                <div>
+                    <h3 style="margin-top: 0;">Player's Money</h3>
+                    <div id="paymentDropZone" class="drop-zone" style="min-height: 80px;">
+                        <div id="paymentBillsArea" class="bills-container"></div>
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 8px;">Drag to your wallet or pot as needed.</small>
+                    <div style="margin-top: 12px;">
+                        <button id="giveChangeBtn" type="button">Give Change</button>
+                        <button id="resetRoundBtn" type="button" style="margin-left: 8px;">Reset Round</button>
+                    </div>
+                </div>
+                
+                <div id="message"></div>
+            </div>
+        </div>
+
+        <div class="column column-center">
+            <div class="panel">
+                <h3>Pot cash pool</h3>
+                <div id="potDropZone" class="drop-zone" style="min-height: 80px;">
+                    <div id="potInfo" class="bills-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="column column-right">
+            <div class="panel">
+                <h3>Your wallet</h3>
+                <div id="walletDropZone" class="drop-zone" style="min-height: 80px;">
+                    <div id="walletInfo" class="bills-container"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>History</h3>
+                <div id="history"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            rounds: 0, current: 0, buyin: 25,
+            wallet: {1:20,5:20,10:20,20:20,100:0},
+            walletStart: {1:20,5:20,10:20,20:20,100:0},
+            pot: {1:0,5:0,10:0,20:0,100:0},
+            potStart: {1:0,5:0,10:0,20:0,100:0},
+            payment: null,
+            paymentBills: {1:0, 5:0, 10:0, 20:0, 100:0},
+            paymentStart: {1:0, 5:0, 10:0, 20:0, 100:0},
+            selectedChange: {1:0, 5:0, 10:0, 20:0}
+        };
+
+        const dom = {
+            config: document.getElementById('config'),
+            settingsPanel: document.getElementById('settingsPanel'),
+            numPlayersSelect: document.getElementById('numPlayersSelect'),
+            startBtn: document.getElementById('startBtn'),
+            roundArea: document.getElementById('roundArea'),
+            roundNum: document.getElementById('roundNum'),
+            roundTotal: document.getElementById('roundTotal'),
+            paymentBillsArea: document.getElementById('paymentBillsArea'),
+            paymentDropZone: document.getElementById('paymentDropZone'),
+            walletInfo: document.getElementById('walletInfo'),
+            walletDropZone: document.getElementById('walletDropZone'),
+            potInfo: document.getElementById('potInfo'),
+            potDropZone: document.getElementById('potDropZone'),
+            history: document.getElementById('history'),
+            message: document.getElementById('message'),
+            selectedBills: document.getElementById('selectedBills'),
+            changeDropZone: document.getElementById('changeDropZone'),
+            changeTotal: document.getElementById('changeTotal'),
+            giveChangeBtn: document.getElementById('giveChangeBtn'),
+            resetRoundBtn: document.getElementById('resetRoundBtn')
+        };
+
+        function sumCash(cash) {
+            return Object.entries(cash).reduce((s,[d,v])=>s + Number(d)*v,0);
+        }
+
+        function clearHistory() { dom.history.innerHTML = ''; }
+        function appendHistory(text, cls='') {
+            const p=document.createElement('div'); if(cls)p.className = cls; p.textContent=text; dom.history.appendChild(p);
+        }
+
+        function createBillElement(denom, source) {
+            const bill = document.createElement('span');
+            bill.className = `bill bill-${denom}`;
+            bill.draggable = true;
+            bill.dataset.denom = denom;
+            bill.dataset.source = source;
+            
+            bill.addEventListener('dragstart', (e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('denom', denom);
+                e.dataTransfer.setData('source', source);
+            });
+            
+            return bill;
+        }
+
+        function renderWalletAndPot() {
+            dom.walletInfo.innerHTML = '';
+            dom.potInfo.innerHTML = '';
+            dom.walletInfo.classList.add('bills-container');
+            dom.potInfo.classList.add('bills-container');
+            
+            for (let d of [1,5,10,20,100]) {
+                if (state.wallet[d] > 0) {
+                    const stack = document.createElement('div');
+                    stack.className = 'bill-stack-vertical';
+                    for (let i = 0; i < state.wallet[d]; i++) {
+                        const bill = createBillElement(d, 'wallet');
+                        bill.style.top = (i * 5) + 'px';
+                        stack.appendChild(bill);
+                    }
+                    dom.walletInfo.appendChild(stack);
+                }
+            }
+            
+            for (let d of [1,5,10,20,100]) {
+                if (state.pot[d] > 0) {
+                    const stack = document.createElement('div');
+                    stack.className = 'bill-stack-vertical';
+                    for (let i = 0; i < state.pot[d]; i++) {
+                        const bill = createBillElement(d, 'pot');
+                        bill.style.top = (i * 5) + 'px';
+                        stack.appendChild(bill);
+                    }
+                    dom.potInfo.appendChild(stack);
+                }
+            }
+        }
+
+        function renderPaymentBills() {
+            dom.paymentBillsArea.innerHTML = '';
+            dom.paymentBillsArea.classList.add('bills-container');
+            
+            for (let d of [1,5,10,20,100]) {
+                if (state.paymentBills[d] > 0) {
+                    const stack = document.createElement('div');
+                    stack.className = 'bill-stack';
+                    for (let i = 0; i < state.paymentBills[d]; i++) {
+                        stack.appendChild(createBillElement(d, 'payment'));
+                    }
+                    dom.paymentBillsArea.appendChild(stack);
+                }
+            }
+        }
+
+        function setupDropZone() {
+            // Wallet drop zone
+            dom.walletDropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                dom.walletDropZone.classList.add('dragover');
+            });
+            
+            dom.walletDropZone.addEventListener('dragleave', () => {
+                dom.walletDropZone.classList.remove('dragover');
+            });
+            
+            dom.walletDropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dom.walletDropZone.classList.remove('dragover');
+                
+                const denom = parseInt(e.dataTransfer.getData('denom'));
+                const source = e.dataTransfer.getData('source');
+                
+                if (source === 'payment') {
+                    state.paymentBills[denom]--;
+                    state.wallet[denom]++;
+                    renderPaymentBills();
+                    renderWalletAndPot();
+                } else if (source === 'pot') {
+                    state.pot[denom]--;
+                    state.wallet[denom]++;
+                    renderWalletAndPot();
+                }
+            });
+
+            // Pot drop zone
+            dom.potDropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                dom.potDropZone.classList.add('dragover');
+            });
+            
+            dom.potDropZone.addEventListener('dragleave', () => {
+                dom.potDropZone.classList.remove('dragover');
+            });
+            
+            dom.potDropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dom.potDropZone.classList.remove('dragover');
+                
+                const denom = parseInt(e.dataTransfer.getData('denom'));
+                const source = e.dataTransfer.getData('source');
+                
+                if (source === 'wallet') {
+                    state.wallet[denom]--;
+                    state.pot[denom]++;
+                    renderWalletAndPot();
+                } else if (source === 'payment') {
+                    state.paymentBills[denom]--;
+                    state.pot[denom]++;
+                    renderPaymentBills();
+                    renderWalletAndPot();
+                }
+            });
+
+            // Payment drop zone - accepts bills from wallet
+            dom.paymentDropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                dom.paymentDropZone.classList.add('dragover');
+            });
+            
+            dom.paymentDropZone.addEventListener('dragleave', () => {
+                dom.paymentDropZone.classList.remove('dragover');
+            });
+
+            dom.paymentDropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dom.paymentDropZone.classList.remove('dragover');
+                
+                const denom = parseInt(e.dataTransfer.getData('denom'));
+                const source = e.dataTransfer.getData('source');
+                
+                if (source === 'wallet') {
+                    state.wallet[denom]--;
+                    state.paymentBills[denom]++;
+                    renderPaymentBills();
+                    renderWalletAndPot();
+                } else if (source === 'pot') {
+                    state.pot[denom]--;
+                    state.paymentBills[denom]++;
+                    renderPaymentBills();
+                    renderWalletAndPot();
+                }
+            });
+        }
+
+        function rndInt(lo, hi) { return Math.floor(Math.random()*(hi-lo+1))+lo; }
+        function randomPayment() {
+            const payments = [
+                {counts: {20:1,10:1,1:0,5:0,100:0}, total:30},
+                {counts: {20:2,10:0,1:0,5:0,100:0}, total:40},
+                {counts: {20:2,10:1,1:0,5:0,100:0}, total:50},
+                {counts: {20:1,10:3,1:0,5:0,100:0}, total:50},
+                {counts: {20:0,10:0,1:0,5:0,100:1}, total:100}
+            ];
+            return payments[Math.floor(Math.random()*payments.length)];
+        }
+
+        function startSession() {
+            // Get number of players
+            const numPlayersValue = dom.numPlayersSelect.value;
+            if (numPlayersValue === 'random') {
+                state.rounds = rndInt(2, 12);
+            } else {
+                state.rounds = parseInt(numPlayersValue);
+            }
+            
+            // Get buy-in amount - from preset button, default to $25
+            let buyin = 25;
+            const activeBtn = document.querySelector('.preset-btn.active');
+            if (activeBtn) {
+                buyin = parseInt(activeBtn.dataset.value);
+            }
+            state.buyin = buyin;
+            
+            // Hide settings, show game area
+            dom.settingsPanel.classList.add('hidden');
+            setTimeout(() => {
+                dom.settingsPanel.style.display = 'none';
+                dom.config.style.display = 'block';
+                dom.config.classList.remove('hidden');
+                dom.roundArea.style.display = 'block';
+                dom.roundArea.classList.remove('hidden');
+            }, 400);
+            
+            state.current = 0;
+            state.wallet = {1:20,5:20,10:20,20:20,100:0};
+            state.walletStart = {1:20,5:20,10:20,20:20,100:0};
+            state.pot = {1:0,5:0,10:0,20:0,100:0};
+            state.potStart = {1:0,5:0,10:0,20:0,100:0};
+            state.payment = null;
+            state.paymentBills = {1:0, 5:0, 10:0, 20:0, 100:0};
+            state.paymentStart = {1:0, 5:0, 10:0, 20:0, 100:0};
+            state.selectedChange = {1:0, 5:0, 10:0, 20:0};
+            dom.config.textContent = `Session target ${state.rounds} players, $${state.buyin} each.`;
+            dom.history.innerHTML = '';
+            renderWalletAndPot();
+            nextRound();
+        }
+
+        function nextRound() {
+            state.current += 1;
+            if (state.current > state.rounds) {
+                finishSession();
+                return;
+            }
+            
+            // Save starting values for this round
+            state.walletStart = {...state.wallet};
+            state.potStart = {...state.pot};
+            
+            state.payment = randomPayment();
+            state.paymentBills = {1:0, 5:0, 10:0, 20:0, 100:0};
+            state.paymentStart = {1:0, 5:0, 10:0, 20:0, 100:0};
+            state.selectedChange = {1:0, 5:0, 10:0, 20:0};
+            
+            // Copy payment counts to paymentBills
+            for (let d of [1,5,10,20,100]) {
+                state.paymentBills[d] = state.payment.counts[d] || 0;
+                state.paymentStart[d] = state.payment.counts[d] || 0;
+            }
+            
+            dom.roundNum.textContent = state.current;
+            dom.roundTotal.textContent = state.rounds;
+            
+            dom.message.textContent = '';
+            renderPaymentBills();
+            dom.walletDropZone.classList.remove('dragover');
+            dom.potDropZone.classList.remove('dragover');
+            dom.paymentDropZone.classList.remove('dragover');
+        }
+
+        function finishSession() {
+            const potTotal = sumCash(state.pot);
+            const expected = state.buyin * state.rounds;
+            
+            // Fade out game area and fade in settings
+            dom.config.classList.add('hidden');
+            dom.roundArea.classList.add('hidden');
+            
+            setTimeout(() => {
+                dom.roundArea.style.display = 'none';
+                dom.settingsPanel.style.display = 'block';
+                dom.config.innerHTML = `Finished: ${state.rounds} players × $${state.buyin} = $${expected}. Pot = $${potTotal}. ` +
+                    (potTotal===expected ? 'Perfect!' : 'Mismatch, keep practicing.');
+                dom.settingsPanel.classList.remove('hidden');
+                appendHistory(`FINAL: pot $${potTotal}, expected $${expected}`, potTotal===expected ? 'ok' : 'error');
+            }, 400);
+        }
+
+        function validateRound() {
+            // Check 1: Player payment decreased by exactly the buy-in amount
+            const paymentStartTotal = sumCash(state.paymentStart);
+            const paymentCurrentTotal = sumCash(state.paymentBills);
+            const paymentMoved = paymentStartTotal - paymentCurrentTotal;
+            
+            if (paymentMoved !== state.buyin) {
+                return `Player payment must decrease by exactly $${state.buyin} (buy-in). Currently decreased by $${paymentMoved}.`;
+            }
+            
+            // Check 2: Wallet unchanged in total value
+            const walletStartTotal = sumCash(state.walletStart);
+            const walletCurrentTotal = sumCash(state.wallet);
+            
+            if (walletCurrentTotal !== walletStartTotal) {
+                return `Wallet must not change in total value. Started at $${walletStartTotal}, now at $${walletCurrentTotal}.`;
+            }
+            
+            // Check 3: Pot increased by exactly the buy-in amount
+            const potStartTotal = sumCash(state.potStart);
+            const potCurrentTotal = sumCash(state.pot);
+            const potIncrease = potCurrentTotal - potStartTotal;
+            
+            if (potIncrease !== state.buyin) {
+                return `Pot should increase by exactly $${state.buyin}. Currently increased by $${potIncrease}.`;
+            }
+            
+            return null;
+        }
+
+        function applyChange() {
+            // Just clear payment display for next round
+            // Bills have already been manually moved to pot and wallet
+            state.paymentBills = {1:0, 5:0, 10:0, 20:0, 100:0};
+            
+            renderPaymentBills();
+        }
+
+        dom.giveChangeBtn.addEventListener('click', function(){
+            const err = validateRound();
+            if (err) {
+                dom.message.textContent = err;
+                dom.message.className='error';
+                return;
+            }
+            dom.message.textContent = 'CORRECT!';
+            dom.message.className='ok';
+            applyChange();
+            appendHistory(`Round ${state.current}: Player bought in $${state.buyin}, pot now $${sumCash(state.pot)}`);
+            
+            // Wait 800ms before moving to next round so user can see "CORRECT!" message
+            setTimeout(() => {
+                dom.message.textContent = '';
+                dom.message.className = '';
+                nextRound();
+            }, 800);
+        });
+
+        function resetRound() {
+            // Restore starting values for this round
+            state.wallet = {...state.walletStart};
+            state.pot = {...state.potStart};
+            state.paymentBills = {...state.paymentStart};
+            dom.message.textContent = '';
+            dom.message.className = '';
+            renderPaymentBills();
+            renderWalletAndPot();
+        }
+
+        dom.startBtn.addEventListener('click', startSession);
+        dom.resetRoundBtn.addEventListener('click', resetRound);
+        
+        // Handle preset buy-in buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        setupDropZone();
+        renderWalletAndPot();
+        renderPaymentBills();
+    </script>
+</body>
+</html>
